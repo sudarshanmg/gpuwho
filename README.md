@@ -35,6 +35,12 @@ sudo install gpuwho /usr/local/bin/
 go install github.com/sudarshanmg/gpuwho@latest
 ```
 
+This puts `gpuwho` in `$(go env GOPATH)/bin` (usually `~/go/bin`). If your shell says `command not found`, add that folder to your `PATH`:
+
+```sh
+echo 'export PATH="$HOME/go/bin:$PATH"' >> ~/.bashrc && source ~/.bashrc
+```
+
 ## Use
 
 ```sh

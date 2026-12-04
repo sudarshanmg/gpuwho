@@ -11,6 +11,7 @@ import (
 	"fmt"
 	"os"
 	"os/signal"
+	"runtime/debug"
 	"strconv"
 	"strings"
 	"syscall"
@@ -21,7 +22,20 @@ import (
 	"github.com/sudarshanmg/gpuwho/internal/ui"
 )
 
+// version is set by release builds (-ldflags "-X main.version=...").
+// `go install ...@vX.Y.Z` doesn't set it, so fall back to the module
+// version Go records in the binary.
 var version = "dev"
+
+func versionString() string {
+	if version != "dev" {
+		return version
+	}
+	if bi, ok := debug.ReadBuildInfo(); ok && bi.Main.Version != "" && bi.Main.Version != "(devel)" {
+		return bi.Main.Version
+	}
+	return version
+}
 
 func main() {
 	var (
@@ -42,7 +56,7 @@ func main() {
 	}
 	flag.Parse()
 	if *showVer {
-		fmt.Println("gpuwho", version)
+		fmt.Println("gpuwho", versionString())
 		return
 	}
 	if *interval < 50*time.Millisecond {
