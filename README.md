@@ -4,7 +4,7 @@
 
 <p align="center"><img src="docs/demo.gif" alt="gpuwho's live view: Hyprland, Firefox's video decoder and glxgears using the render and video engines" width="100%"></p>
 
-`nvtop` is built around NVIDIA, and `intel_gpu_top` shows totals for the whole GPU. When your laptop's fan spins up, neither tells you *which* process is doing it. gpuwho does: it reads the per-client counters your kernel's GPU driver already publishes and shows each process's share of every engine.
+When your laptop's fan spins up, you want to know *which* process is doing it, and on *which* engine. gpuwho reads the per-client counters your kernel's GPU driver already publishes and shows each process's share of every engine the driver reports, as a live table or as JSON. See [how it compares](#compared-with-other-tools) with `nvtop`, `intel_gpu_top` and `amdgpu_top`.
 
 ```
 i915  0000:00:02.0                                         every 1s
@@ -79,6 +79,17 @@ Anything that implements the kernel's [DRM client usage stats](https://docs.kern
 Tested on `i915` (Intel Iris Xe). The `amdgpu` and `xe` formats, including cycle-based counters, are covered by the test suite; reports from other hardware are very welcome.
 
 NVIDIA's proprietary driver doesn't publish these counters; use `nvidia-smi` or `nvtop` there.
+
+## Compared with other tools
+
+The same kernel counters feed other good tools. Pick by what you need:
+
+| Tool | Per-process detail | Drivers | Best for |
+|---|---|---|---|
+| [`nvtop`](https://github.com/Syllo/nvtop) | GPU, ENC and DEC per process | NVIDIA, AMD, Intel, Adreno, Mali, v3d and more | A full dashboard: clocks, temperatures, power, history graphs. Its JSON snapshots cover devices, not processes. |
+| [`intel_gpu_top`](https://gitlab.freedesktop.org/drm/igt-gpu-tools) | Every engine class per client | Intel `i915`, `xe` | Intel GPUs, with frequency, power and RC6 alongside the client list. |
+| [`amdgpu_top`](https://github.com/Umio-Yasuno/amdgpu_top) | Per process, plus AMD-specific blocks | AMD `amdgpu` | The deepest view of an AMD GPU, including hardware counters and sensors. |
+| gpuwho | Every engine the driver reports, per process | Any driver with DRM client usage stats | One static binary with no libraries, per-process JSON lines, and plain output for scripts. It shows no clocks, temperatures or power. |
 
 ## How it works
 
